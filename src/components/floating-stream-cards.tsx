@@ -1,7 +1,6 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useRef } from 'react';
 
 export function FloatingStreamCards() {
   const streams = [
@@ -55,6 +54,21 @@ export function FloatingStreamCards() {
     }
   ];
 
+  const getHexColor = (tailwindColor: string) => {
+    const colorMap: { [key: string]: string } = {
+      'blue-500': '#3b82f6',
+      'cyan-500': '#06b6d4',
+      'red-500': '#ef4444',
+      'orange-500': '#f97316',
+      'green-500': '#22c55e',
+      'emerald-500': '#10b981',
+      'purple-500': '#a855f7',
+      'pink-500': '#ec4899',
+    };
+    const colorName = tailwindColor.split('-').slice(1).join('-');
+    return colorMap[colorName] || '#000000';
+  };
+  
   return (
     <div>
       <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">
@@ -62,7 +76,10 @@ export function FloatingStreamCards() {
       </h2>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {streams.map((stream, index) => (
+        {streams.map((stream, index) => {
+          const [fromColor, toColor] = stream.color.split(' ').map(c => getHexColor(c));
+          
+          return (
           <motion.div
             key={stream.id}
             initial={{ opacity: 0, y: 50 }}
@@ -118,8 +135,8 @@ export function FloatingStreamCards() {
                   />
                   <defs>
                     <linearGradient id={`gradient-${stream.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor={`#${stream.color.split(' ')[1].split('-')[2] === 'blue' ? '3b82f6' : stream.color.split(' ')[1].split('-')[2] === 'red' ? 'ef4444' : stream.color.split(' ')[1].split('-')[2] === 'green' ? '10b981' : '8b5cf6'}`} />
-                      <stop offset="100%" stopColor={`#${stream.color.split(' ')[3].split('-')[2] === 'cyan' ? '22d3ee' : stream.color.split(' ')[3].split('-')[2] === 'orange' ? 'f97316' : stream.color.split(' ')[3].split('-')[2] === 'emerald' ? '34d399' : 'ec4899'}`} />
+                      <stop offset="0%" stopColor={fromColor} />
+                      <stop offset="100%" stopColor={toColor} />
                     </linearGradient>
                   </defs>
                 </svg>
@@ -149,7 +166,7 @@ export function FloatingStreamCards() {
             {/* Floating Shadow Effect */}
             <div className="absolute inset-0 bg-gray-200 rounded-2xl blur-lg opacity-50 -z-10 transform translate-y-4" />
           </motion.div>
-        ))}
+        )})}
       </div>
     </div>
   );
