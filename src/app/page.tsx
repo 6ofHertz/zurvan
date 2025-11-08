@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
@@ -18,9 +19,12 @@ const ANONYMOUS_USER_ID = 'anonymous_user';
 export default function Dashboard() {
   const firestore = useFirestore();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthLoading, setIsAuthLoading] = useState(true); // Renamed for clarity
 
   useEffect(() => {
     const auth = getAuth();
+    setIsAuthLoading(true); // Start loading
+
     signInAnonymously(auth)
       .then(() => {
         setIsAuthenticated(true);
@@ -36,6 +40,9 @@ export default function Dashboard() {
       })
       .catch(error => {
         console.error("Anonymous sign-in failed:", error);
+      })
+      .finally(() => {
+        setIsAuthLoading(false); // Stop loading regardless of success/failure
       });
   }, []);
 
@@ -79,7 +86,18 @@ export default function Dashboard() {
       .slice(0, 3);
   }, [priorityTasksData]);
 
-  const isLoading = !isAuthenticated || streamsLoading || metricsLoading || tasksLoading;
+  const areAppComponentsLoading = streamsLoading || metricsLoading || tasksLoading;
+
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Initializing Zurvan...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
@@ -87,12 +105,12 @@ export default function Dashboard() {
       
       <main className="container mx-auto px-4 py-8 max-w-7xl">
         <section className="mb-16">
-          <FloatingStreamCards streams={streamsWithTopics} isLoading={isLoading} />
+          <FloatingStreamCards streams={streamsWithTopics} isLoading={areAppComponentsLoading} />
         </section>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
             <div className="lg:col-span-2">
-                <TodayFocus tasks={priorityTasks} isLoading={isLoading} />
+                <TodayFocus tasks={priorityTasks} isLoading={areAppComponentsLoading} />
             </div>
             <div>
                 <ChangeTimeline />
@@ -100,7 +118,7 @@ export default function Dashboard() {
         </div>
 
         <section>
-          <AnimatedMetrics metrics={metricsData} isLoading={isLoading} />
+          <AnimatedMetrics metrics={metricsData} isLoading={areAppComponentsLoading} />
         </section>
       </main>
     </div>
