@@ -56,7 +56,7 @@ export function ChangeTimeline() {
             <AnimatePresence>
               {changes.length > 0 ? changes.map((change, index) => (
                 <motion.div
-                  key={change.timestamp}
+                  key={`${change.timestamp}-${change.description}`}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
