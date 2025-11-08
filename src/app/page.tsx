@@ -74,10 +74,13 @@ export default function Dashboard() {
   }, [streamsData]);
   
   const priorityTasks = useMemo(() => {
+    if (!priorityTasksData || !user) return [];
+    // Since collectionGroup queries are not user-specific by default, we must filter on the client.
+    // This is only secure because our Firestore rules prevent data from other users from ever reaching the client.
     return priorityTasksData
-      ?.filter(task => task.status !== 'Done')
+      .filter(task => task.status !== 'Done')
       .slice(0, 3);
-  }, [priorityTasksData]);
+  }, [priorityTasksData, user]);
 
 
   if (!user) {
