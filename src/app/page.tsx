@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCollection, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc, collectionGroup } from 'firebase/firestore';
+import { getAuth, signInAnonymously } from 'firebase/auth';
 import { Header } from '@/components/header';
 import { FloatingStreamCards } from '@/components/floating-stream-cards';
 import { TodayFocus } from '@/components/today-focus';
@@ -18,6 +19,13 @@ export default function Dashboard() {
   const firestore = useFirestore();
 
   useEffect(() => {
+    // Automatically sign in the user anonymously on component mount.
+    // This is non-blocking and will allow Firestore rules to pass.
+    const auth = getAuth();
+    signInAnonymously(auth).catch(error => {
+      console.error("Anonymous sign-in failed:", error);
+    });
+
     logChange("Initialized project with dashboard layout", "feature");
     logChange("Added floating stream cards with hover animations", "feature");
     logChange("Implemented animated metrics for analytics", "feature");
