@@ -79,7 +79,7 @@ export default function Dashboard() {
       .slice(0, 3);
   }, [priorityTasksData]);
 
-  const isLoading = streamsLoading || metricsLoading || tasksLoading;
+  const isLoading = !isAuthenticated || streamsLoading || metricsLoading || tasksLoading;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
