@@ -15,6 +15,9 @@ export default {
         code: ['"Source Code Pro"', 'monospace'],
       },
       colors: {
+        'zurvan-charcoal': '#1A1F2B',
+        'zurvan-gold': '#D4AF37',
+        'zurvan-teal': '#0A3D62',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {

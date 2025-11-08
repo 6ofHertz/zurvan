@@ -1,37 +1,32 @@
-import { dailyMetrics, streams, priorityTasks } from '@/lib/data';
-import type { Stream } from '@/lib/types';
-import Header from '@/components/dashboard/header';
-import PriorityWidget from '@/components/dashboard/priority-widget';
-import DailyMetrics from '@/components/dashboard/daily-metrics';
-import StreamCard from '@/components/dashboard/stream-card';
-import { InsightsTool } from '@/components/dashboard/insights-tool';
-import { AddStreamButton } from '@/components/dashboard/add-stream-button';
+import { StreamGrid } from '@/components/stream-grid';
+import { CosmicMetrics } from '@/components/cosmic-metrics';
+import { Header } from '@/components/header';
+import { StreamsProvider } from '@/lib/streams-context';
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen w-full flex-col">
-      <Header />
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
-          <PriorityWidget tasks={priorityTasks} />
-          <DailyMetrics metrics={dailyMetrics} />
-        </div>
+    <StreamsProvider>
+      <div className="min-h-screen bg-gradient-to-br from-zurvan-charcoal via-[#0f1420] to-zurvan-teal/20">
+        <Header />
+        
+        {/* Main Content - Centered Stream Cards */}
+        <main className="container mx-auto px-6 py-8">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-light font-headline text-zurvan-gold mb-2">
+              Master Infinite Progress
+            </h1>
+            <p className="text-zurvan-gold/70 text-lg">
+              Infinite time. Finite focus.
+            </p>
+          </div>
 
-        <div>
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="font-headline text-3xl tracking-tight">Learning Streams</h2>
-            <AddStreamButton />
-          </div>
-          <div className="grid gap-4 md:gap-8">
-            {streams.map((stream: Stream) => (
-              <StreamCard key={stream.id} stream={stream} />
-            ))}
-          </div>
-        </div>
-      </main>
-      <div className="fixed bottom-6 right-6">
-        <InsightsTool />
+          {/* Floating Stream Cards Grid */}
+          <StreamGrid />
+        </main>
+
+        {/* Bottom Cosmic Metrics Bar */}
+        <CosmicMetrics />
       </div>
-    </div>
+    </StreamsProvider>
   );
 }

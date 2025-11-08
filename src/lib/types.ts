@@ -31,6 +31,13 @@ export type Stream = {
   topics: Topic[];
 };
 
+export type EnrichedStream = Stream & {
+  progress: number;
+  pendingTasks: number;
+  activeTopics: number;
+  nextDue: string | null;
+};
+
 export type DailyMetrics = {
   totalFocusTime: number; // in minutes
   tasksCompleted: number;

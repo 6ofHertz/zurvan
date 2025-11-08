@@ -1,42 +1,22 @@
-
 'use client';
 
 import * as React from 'react';
-import { useTheme } from 'next-themes';
-import { Sun, Moon, Sparkles, Wand2 } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+import { Sun, Moon } from 'lucide-react';
 
 export function ModeToggle() {
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
+  const [isDark, setIsDark] = React.useState(true);
 
   React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const isCosmic = theme === 'dark';
-
-  const toggleTheme = () => {
-    setTheme(isCosmic ? 'light' : 'dark');
-  };
-
-  if (!mounted) {
-    // Render a placeholder or null on the server to avoid hydration mismatch
-    return (
-        <div className="flex items-center space-x-2 h-6 w-[108px]">
-            {/* You can add a skeleton loader here if you prefer */}
-        </div>
-    );
-  }
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
 
   return (
-    <div className="flex items-center space-x-2">
-      <Label htmlFor="mode-switch" className="flex items-center gap-1 cursor-pointer">
-        {isCosmic ? <Sparkles className="h-4 w-4 text-primary" /> : <Wand2 className="h-4 w-4" />}
-        <span>{isCosmic ? 'Cosmic' : 'Minimal'}</span>
-      </Label>
-      <Switch id="mode-switch" checked={isCosmic} onCheckedChange={toggleTheme} />
-    </div>
+    <button
+      onClick={() => setIsDark(!isDark)}
+      className="p-2 rounded-full hover:bg-zurvan-gold/10 text-zurvan-gold/80 hover:text-zurvan-gold transition-colors"
+    >
+      {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+      <span className="sr-only">Toggle theme</span>
+    </button>
   );
 }
