@@ -11,6 +11,7 @@ export type Task = {
   dayOfWeek?: string;
   month?: string;
   timeOfDay?: string;
+  userId?: string; // For collectionGroup queries
 };
 
 export type Topic = {

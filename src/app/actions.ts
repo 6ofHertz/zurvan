@@ -79,7 +79,8 @@ export async function seedInitialData(userId: string) {
             const tasksCollectionRef = collection(topicRef, 'tasks');
             tasks.forEach(task => {
               const taskRef = doc(tasksCollectionRef, task.id);
-              batch.set(taskRef, task);
+              // Add the userId to each task for secure collectionGroup queries
+              batch.set(taskRef, { ...task, userId });
             });
           }
         });

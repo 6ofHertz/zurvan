@@ -52,7 +52,13 @@ export default function Dashboard() {
   );
   
   const tasksQuery = useMemoFirebase(() => 
-    user ? query(collectionGroup(firestore, 'tasks'), where('priority', '==', 'High')) : null,
+    user 
+      ? query(
+          collectionGroup(firestore, 'tasks'), 
+          where('priority', '==', 'High'),
+          where('userId', '==', user.uid)
+        ) 
+      : null,
     [user, firestore]
   );
 
@@ -74,13 +80,12 @@ export default function Dashboard() {
   }, [streamsData]);
   
   const priorityTasks = useMemo(() => {
-    if (!priorityTasksData || !user) return [];
-    // Since collectionGroup queries are not user-specific by default, we must filter on the client.
-    // This is only secure because our Firestore rules prevent data from other users from ever reaching the client.
+    if (!priorityTasksData) return [];
+    // The query is now user-specific, so no client-side filtering is needed.
     return priorityTasksData
       .filter(task => task.status !== 'Done')
       .slice(0, 3);
-  }, [priorityTasksData, user]);
+  }, [priorityTasksData]);
 
 
   if (!user) {
