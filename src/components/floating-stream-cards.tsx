@@ -2,58 +2,15 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import type { Stream } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export function FloatingStreamCards() {
-  const streams = [
-    {
-      id: 1,
-      name: 'IBM Bootcamp',
-      progress: 68,
-      color: 'from-blue-500 to-cyan-500',
-      textColor: 'text-blue-600',
-      tasks: 3,
-      topics: 5,
-      icon: '🔒',
-      description: 'Cybersecurity & SIEM',
-      gradient: 'bg-gradient-to-br from-blue-500 to-cyan-500'
-    },
-    {
-      id: 2,
-      name: 'Red Hat Academy',
-      progress: 42,
-      color: 'from-red-500 to-orange-500',
-      textColor: 'text-red-600',
-      tasks: 2,
-      topics: 4,
-      icon: '🐧',
-      description: 'Linux System Administration',
-      gradient: 'bg-gradient-to-br from-red-500 to-orange-500'
-    },
-    {
-      id: 3,
-      name: 'Skillsoft Percipio',
-      progress: 25,
-      color: 'from-green-500 to-emerald-500',
-      textColor: 'text-green-600',
-      tasks: 4,
-      topics: 8,
-      icon: '📚',
-      description: 'Cloud & Soft Skills',
-      gradient: 'bg-gradient-to-br from-green-500 to-emerald-500'
-    },
-    {
-      id: 4,
-      name: 'Computer Science',
-      progress: 85,
-      color: 'from-purple-500 to-pink-500',
-      textColor: 'text-purple-600',
-      tasks: 2,
-      topics: 6,
-      icon: '💻',
-      description: 'Bachelors Degree',
-      gradient: 'bg-gradient-to-br from-purple-500 to-pink-500'
-    }
-  ];
+interface FloatingStreamCardsProps {
+  streams: Stream[] | null;
+  isLoading: boolean;
+}
+
+export function FloatingStreamCards({ streams, isLoading }: FloatingStreamCardsProps) {
 
   const getHexColor = (tailwindColor: string) => {
     const colorMap: { [key: string]: string } = {
@@ -76,11 +33,19 @@ export function FloatingStreamCards() {
       </h2>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-        {streams.map((stream, index) => {
-          const [fromColorName, toColorName] = stream.color.split(' ');
-          const fromColor = getHexColor(fromColorName);
-          const toColor = getHexColor(toColorName);
-          
+        {isLoading && Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-80 w-full rounded-2xl" />
+        ))}
+
+        {!isLoading && streams && streams.map((stream, index) => {
+          const fromColor = getHexColor(`from-${stream.color}-500`);
+          const toColor = getHexColor(`to-${stream.color === 'blue' ? 'cyan' : stream.color === 'red' ? 'orange' : stream.color === 'green' ? 'emerald' : 'pink'}-500`);
+          const gradient = `bg-gradient-to-br from-${stream.color}-500 to-${stream.color === 'blue' ? 'cyan' : stream.color === 'red' ? 'orange' : stream.color === 'green' ? 'emerald' : 'pink'}-500`;
+
+          // Placeholder logic for progress and tasks, as they are not in the Stream model
+          const progress = stream.topics.reduce((acc, t) => acc + t.progress, 0) / (stream.topics.length || 1);
+          const tasks = stream.topics.reduce((acc, t) => acc + t.tasks.length, 0);
+
           return (
             <Link key={stream.id} href={`/streams/${stream.id}`} legacyBehavior>
               <motion.div
@@ -94,35 +59,23 @@ export function FloatingStreamCards() {
                 }}
                 className="relative cursor-pointer"
               >
-                {/* Floating Card */}
                 <div className="bg-white rounded-2xl p-6 shadow-2xl border border-gray-100 hover:shadow-2xl transition-all duration-300 h-full flex flex-col">
                   
-                  {/* Header with Icon */}
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-3">
-                      <div className={`w-12 h-12 rounded-xl ${stream.gradient} flex items-center justify-center text-white text-lg`}>
-                        {stream.icon}
+                      <div className={`w-12 h-12 rounded-xl ${gradient} flex items-center justify-center text-white text-lg`}>
+                        {stream.name.charAt(0)}
                       </div>
                       <div>
                         <h3 className="font-bold text-gray-900">{stream.name}</h3>
-                        <p className="text-sm text-gray-500">{stream.description}</p>
+                        <p className="text-sm text-gray-500 line-clamp-1">{stream.description}</p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Animated Progress Ring */}
                   <div className="relative w-20 h-20 mx-auto mb-4">
                     <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 100 100">
-                      {/* Background circle */}
-                      <circle
-                        cx="50"
-                        cy="50"
-                        r="40"
-                        stroke="#e5e7eb"
-                        strokeWidth="8"
-                        fill="none"
-                      />
-                      {/* Progress circle */}
+                      <circle cx="50" cy="50" r="40" stroke="#e5e7eb" strokeWidth="8" fill="none" />
                       <motion.circle
                         cx="50"
                         cy="50"
@@ -132,7 +85,7 @@ export function FloatingStreamCards() {
                         fill="none"
                         strokeLinecap="round"
                         initial={{ pathLength: 0 }}
-                        animate={{ pathLength: stream.progress / 100 }}
+                        animate={{ pathLength: progress / 100 }}
                         transition={{ duration: 1.5, delay: index * 0.2 }}
                       />
                       <defs>
@@ -143,31 +96,27 @@ export function FloatingStreamCards() {
                       </defs>
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-lg font-bold text-gray-900">{stream.progress}%</span>
+                      <span className="text-lg font-bold text-gray-900">{Math.round(progress)}%</span>
                     </div>
                   </div>
 
-                  {/* Stats */}
                   <div className="grid grid-cols-2 gap-2 text-center text-sm">
-                    <div className={`p-2 rounded-lg bg-blue-50`}>
-                      <div className="font-semibold text-gray-900">{stream.tasks}</div>
+                    <div className={`p-2 rounded-lg bg-${stream.color}-50`}>
+                      <div className="font-semibold text-gray-900">{tasks}</div>
                       <div className="text-gray-500">Tasks</div>
                     </div>
-                    <div className={`p-2 rounded-lg bg-blue-50`}>
-                      <div className="font-semibold text-gray-900">{stream.topics}</div>
+                    <div className={`p-2 rounded-lg bg-${stream.color}-50`}>
+                      <div className="font-semibold text-gray-900">{stream.topics.length}</div>
                       <div className="text-gray-500">Topics</div>
                     </div>
                   </div>
 
-                  {/* Action Button */}
                   <div className="mt-auto pt-4">
-                    <div className={`w-full text-center py-2 px-4 rounded-xl font-semibold text-white transition-all hover:shadow-lg ${stream.gradient}`}>
+                    <div className={`w-full text-center py-2 px-4 rounded-xl font-semibold text-white transition-all hover:shadow-lg ${gradient}`}>
                       Explore →
                     </div>
                   </div>
                 </div>
-
-                {/* Floating Shadow Effect */}
                 <div className="absolute inset-0 bg-gray-200 rounded-2xl blur-lg opacity-50 -z-10 transform translate-y-4" />
               </motion.div>
             </Link>

@@ -2,9 +2,16 @@
 
 import { motion } from 'framer-motion';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import type { DailyMetrics } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export function AnimatedMetrics() {
-  // Data for pie chart - Stream distribution
+interface AnimatedMetricsProps {
+  metrics: DailyMetrics | null;
+  isLoading: boolean;
+}
+
+export function AnimatedMetrics({ metrics, isLoading }: AnimatedMetricsProps) {
+  // Dummy data, to be replaced by dynamic data later
   const streamData = [
     { name: 'IBM Bootcamp', value: 35, color: '#3b82f6' },
     { name: 'Red Hat Academy', value: 25, color: '#ef4444' },
@@ -12,7 +19,6 @@ export function AnimatedMetrics() {
     { name: 'Computer Science', value: 20, color: '#8b5cf6' }
   ];
 
-  // Data for bar chart - Weekly progress
   const weeklyData = [
     { day: 'Mon', focus: 120, tasks: 4 },
     { day: 'Tue', focus: 90, tasks: 3 },
@@ -23,12 +29,27 @@ export function AnimatedMetrics() {
     { day: 'Sun', focus: 80, tasks: 3 }
   ];
 
-  const metrics = [
-    { label: 'Current Streak', value: 14, unit: 'days', icon: '🔥' },
-    { label: 'Weekly Focus', value: 880, unit: 'mins', icon: '⏱️' },
-    { label: 'Tasks Completed', value: 32, unit: 'tasks', icon: '✅' },
-    { label: 'Topics Mastered', value: 18, unit: 'topics', icon: '🎯' }
+  const quickMetrics = [
+    { label: 'Current Streak', value: metrics?.streak || 0, unit: 'days', icon: '🔥' },
+    { label: 'Weekly Focus', value: metrics?.totalFocusTime || 0, unit: 'mins', icon: '⏱️' },
+    { label: 'Tasks Completed', value: metrics?.tasksCompleted || 0, unit: 'tasks', icon: '✅' },
+    { label: 'Streams Touched', value: metrics?.streamsTouched || 0, unit: 'topics', icon: '🎯' }
   ];
+
+  if (isLoading) {
+    return (
+      <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
+        <Skeleton className="h-8 w-1/2 mx-auto mb-8" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-2xl" />)}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <Skeleton className="h-64 w-full rounded-2xl" />
+            <Skeleton className="h-64 w-full rounded-2xl" />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
@@ -40,9 +61,8 @@ export function AnimatedMetrics() {
         📊 LEARNING ANALYTICS
       </motion.h2>
 
-      {/* Quick Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-        {metrics.map((metric, index) => (
+        {quickMetrics.map((metric, index) => (
           <motion.div
             key={metric.label}
             initial={{ opacity: 0, scale: 0.8 }}
@@ -65,9 +85,7 @@ export function AnimatedMetrics() {
         ))}
       </div>
 
-      {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Pie Chart - Stream Distribution */}
         <div className="bg-gray-50 rounded-2xl p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
             Stream Distribution
@@ -94,7 +112,6 @@ export function AnimatedMetrics() {
           </div>
         </div>
 
-        {/* Bar Chart - Weekly Progress */}
         <div className="bg-gray-50 rounded-2xl p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
             Weekly Progress
