@@ -1,103 +1,37 @@
 
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { useCollection, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { collection, query, where, doc, collectionGroup } from 'firebase/firestore';
-import { getAuth, signInAnonymously } from 'firebase/auth';
 import { Header } from '@/components/header';
 import { FloatingStreamCards } from '@/components/floating-stream-cards';
 import { TodayFocus } from '@/components/today-focus';
 import { AnimatedMetrics } from '@/components/animated-metrics';
-import type { Stream, Task, DailyMetrics } from '@/lib/types';
-import { logChange } from '@/lib/change-logger';
 import { ChangeTimeline } from '@/components/change-timeline';
+import type { Stream, Task, DailyMetrics } from '@/lib/types';
 
-// Hardcoded anonymous user ID for single-user mode
-const ANONYMOUS_USER_ID = 'anonymous_user';
+// TEMPORARY: Hardcoded data to bypass Firebase
+const streamsData: Stream[] = [
+  { id: 'ibm-bootcamp', name: 'IBM Bootcamp', description: 'Cybersecurity & SIEM', color: 'blue', topics: [] },
+  { id: 'red-hat-academy', name: 'Red Hat Academy', description: 'Linux & SysAdmin', color: 'red', topics: [] },
+  { id: 'skillsoft-percipio', name: 'Skillsoft Percipio', description: 'Cloud & Soft Skills', color: 'green', topics: [] },
+  { id: 'cs-degree', name: 'Computer Science', description: 'Bachelors Degree', color: 'purple', topics: [] }
+];
+
+const priorityTasksData: Task[] = [
+  { id: '1', name: 'Complete React Hooks Tutorial', type: 'Video', status: 'In Progress', priority: 'High', dueDate: new Date().toISOString(), estimatedTime: 45 },
+  { id: '2', name: 'Red Hat Lab 4.2 - User Management', type: 'Practice', status: 'To Do', priority: 'High', dueDate: new Date().toISOString(), estimatedTime: 30 },
+  { id: '3', name: 'Algorithms Assignment - Sorting', type: 'Practice', status: 'To Do', priority: 'Medium', dueDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(), estimatedTime: 60 }
+];
+
+const metricsData: DailyMetrics = {
+    totalFocusTime: 120,
+    tasksCompleted: 1,
+    streamsTouched: 3,
+    streak: 5
+};
+
 
 export default function Dashboard() {
-  const firestore = useFirestore();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isAuthLoading, setIsAuthLoading] = useState(true); // Renamed for clarity
-
-  useEffect(() => {
-    const auth = getAuth();
-    setIsAuthLoading(true); // Start loading
-
-    signInAnonymously(auth)
-      .then(() => {
-        setIsAuthenticated(true);
-        // Log changes only after successful authentication
-        logChange("Initialized project with dashboard layout", "feature");
-        logChange("Added floating stream cards with hover animations", "feature");
-        logChange("Implemented animated metrics for analytics", "feature");
-        logChange("Enabled Firebase authentication and created sign-in page", "feature");
-        logChange("Added navigation between dashboard and stream pages", "feature");
-        logChange("Connected dashboard to live Firestore database", "update");
-        logChange("Implemented localStorage-based change logging", "feature");
-        logChange("Seeded database with initial sample data", "update");
-      })
-      .catch(error => {
-        console.error("Anonymous sign-in failed:", error);
-      })
-      .finally(() => {
-        setIsAuthLoading(false); // Stop loading regardless of success/failure
-      });
-  }, []);
-
-  const streamsQuery = useMemoFirebase(() =>
-    isAuthenticated
-      ? query(collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams'))
-      : null,
-    [firestore, isAuthenticated]
-  );
-
-  const tasksQuery = useMemoFirebase(() =>
-    isAuthenticated
-      ? query(
-          collectionGroup(firestore, 'tasks'),
-          where('priority', '==', 'High'),
-          where('userId', '==', ANONYMOUS_USER_ID)
-        )
-      : null,
-    [firestore, isAuthenticated]
-  );
-
-  const metricsDocRef = useMemoFirebase(() =>
-    isAuthenticated
-      ? doc(firestore, 'users', ANONYMOUS_USER_ID, 'dailyMetrics', new Date().toISOString().split('T')[0])
-      : null,
-    [firestore, isAuthenticated]
-  );
-
-  const { data: streamsData, isLoading: streamsLoading } = useCollection<Stream>(streamsQuery);
-  const { data: metricsData, isLoading: metricsLoading } = useDoc<DailyMetrics>(metricsDocRef);
-  const { data: priorityTasksData, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
-
-  const streamsWithTopics = useMemo(() => {
-    return streamsData;
-  }, [streamsData]);
-  
-  const priorityTasks = useMemo(() => {
-    if (!priorityTasksData) return [];
-    return priorityTasksData
-      .filter(task => task.status !== 'Done')
-      .slice(0, 3);
-  }, [priorityTasksData]);
-
-  const areAppComponentsLoading = streamsLoading || metricsLoading || tasksLoading;
-
-  if (isAuthLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Initializing Zurvan...</p>
-        </div>
-      </div>
-    );
-  }
+  // All Firebase-related hooks and logic have been temporarily removed.
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
@@ -105,12 +39,14 @@ export default function Dashboard() {
       
       <main className="container mx-auto px-4 py-8 max-w-7xl">
         <section className="mb-16">
-          <FloatingStreamCards streams={streamsWithTopics} isLoading={areAppComponentsLoading} />
+          {/* isLoading is false because data is now hardcoded */}
+          <FloatingStreamCards streams={streamsData} isLoading={false} />
         </section>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
             <div className="lg:col-span-2">
-                <TodayFocus tasks={priorityTasks} isLoading={areAppComponentsLoading} />
+                {/* isLoading is false because data is now hardcoded */}
+                <TodayFocus tasks={priorityTasksData} isLoading={false} />
             </div>
             <div>
                 <ChangeTimeline />
@@ -118,7 +54,8 @@ export default function Dashboard() {
         </div>
 
         <section>
-          <AnimatedMetrics metrics={metricsData} isLoading={areAppComponentsLoading} />
+          {/* isLoading is false because data is now hardcoded */}
+          <AnimatedMetrics metrics={metricsData} isLoading={false} />
         </section>
       </main>
     </div>
