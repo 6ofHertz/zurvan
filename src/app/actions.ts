@@ -52,16 +52,15 @@ export async function generateInsightsAction(input: { learningGoals: string; lea
 }
 
 export async function seedInitialData(userId: string) {
+  // This function is no longer called from the UI but can be used for backend seeding if necessary.
   if (!userId) {
-    return { error: 'User not authenticated.' };
+    return { error: 'A user ID must be provided to seed data.' };
   }
 
   try {
-    // We need a server-side instance of Firebase to perform batch writes.
     const { firestore } = initializeFirebase();
     const batch = writeBatch(firestore);
 
-    // 1. Seed Streams and their nested Topics/Tasks
     const streamsCollectionRef = collection(firestore, 'users', userId, 'streams');
     mockStreams.forEach(stream => {
       const streamRef = doc(streamsCollectionRef, stream.id);
@@ -79,7 +78,6 @@ export async function seedInitialData(userId: string) {
             const tasksCollectionRef = collection(topicRef, 'tasks');
             tasks.forEach(task => {
               const taskRef = doc(tasksCollectionRef, task.id);
-              // Add the userId to each task for secure collectionGroup queries
               batch.set(taskRef, { ...task, userId });
             });
           }
@@ -87,11 +85,9 @@ export async function seedInitialData(userId: string) {
       }
     });
 
-    // 2. Seed Initial Daily Metrics
     const metricsDocRef = doc(firestore, 'users', userId, 'dailyMetrics', new Date().toISOString().split('T')[0]);
     batch.set(metricsDocRef, dailyMetrics);
 
-    // Commit the batch
     await batch.commit();
 
     return { success: 'Initial data has been seeded successfully.' };

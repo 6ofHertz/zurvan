@@ -2,83 +2,22 @@
  * @fileoverview Firestore Security Rules for the Learning Management App.
  *
  * Core Philosophy:
- * This ruleset enforces a strict user-ownership model, ensuring that only the authenticated user can access their own data.
- *
- * Data Structure:
- * All data is nested under /users/{userId}, providing clear ownership and facilitating secure list operations. The subcollections under the user path include streams, topics, tasks, focusSessions, dailyMetrics, and priorities.
- *
- * Key Security Decisions:
- * - User listing is disallowed.
- * - Read-only collections are not present in this data model. All data is considered private and user-specific.
- * - The default security posture is strict owner-only access.
- *
- * Denormalization for Authorization:
- * Path-based ownership is enforced throughout the data structure, ensuring that each document's access control is determined solely by its location under the /users/{userId} path. No additional denormalization is required.
- *
- * Structural Segregation:
- * There is no need for structural segregation in this model, as all data is private and user-specific. Public and private data are not mixed.
+ * This ruleset enforces a single-user model, ensuring that data for a hardcoded
+ * anonymous user ID is accessible.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * @description Checks if the current user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the provided userId matches the authenticated user's UID.
-     * @param {string} userId The user ID to check against.
-     * @return {boolean} True if the userId matches the authenticated user's UID.
-     */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
     
-    // Users can only access their own user document.
-    // They can't list all users.
-    match /users/{userId} {
-      allow read, write: if isOwner(userId);
-      allow list: if false;
-
-      // Users can access their own streams, topics, tasks, etc.
-      // The isOwner(userId) check on the parent path ensures this applies
-      // to the correct user.
-      match /streams/{streamId} {
-        allow read, write: if isOwner(userId);
-
-        match /topics/{topicId} {
-          allow read, write: if isOwner(userId);
-
-            match /tasks/{taskId} {
-                allow read, write: if isOwner(userId);
-            }
-
-            match /focusSessions/{focusSessionId} {
-                allow read, write: if isOwner(userId);
-            }
-        }
-      }
-
-      match /dailyMetrics/{dailyMetricsId} {
-        allow read, write: if isOwner(userId);
-      }
-      
-      match /priorities/{priorityId} {
-        allow read, write: if isOwner(userId);
-      }
+    // Allow read/write access to the data for the hardcoded anonymous user.
+    match /users/anonymous_user/{path=**} {
+      allow read, write: if true;
     }
 
-    // This rule allows for collection group queries (like the one for 'tasks')
-    // to work securely. It checks that a 'list' operation on the 'tasks'
-    // collection group is only allowed if the query includes a 'where' clause
-    // that filters by the user's own UID.
+    // This rule allows for collection group queries on 'tasks' to work
+    // by checking that the query includes a filter for the anonymous user ID.
     match /{path=**}/tasks/{taskId} {
-      allow list: if isSignedIn() && request.query.resource.data.userId == request.auth.uid;
+      allow list: if request.query.resource.data.userId == 'anonymous_user';
     }
   }
 }

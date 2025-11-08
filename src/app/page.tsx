@@ -1,26 +1,22 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useCollection, useUser, useMemoFirebase, useFirestore, useDoc } from '@/firebase';
+import { useCollection, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { collection, query, where, doc, collectionGroup } from 'firebase/firestore';
 import { Header } from '@/components/header';
 import { FloatingStreamCards } from '@/components/floating-stream-cards';
 import { TodayFocus } from '@/components/today-focus';
 import { AnimatedMetrics } from '@/components/animated-metrics';
-import type { Stream, Task, DailyMetrics, Topic } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { seedInitialData } from './actions';
-import { useToast } from '@/hooks/use-toast';
+import type { Stream, Task, DailyMetrics } from '@/lib/types';
 import { logChange } from '@/lib/change-logger';
 import { ChangeTimeline } from '@/components/change-timeline';
 
-export default function Dashboard() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-  const [isSeeding, setIsSeeding] = useState(false);
-  const { toast } = useToast();
+// Hardcoded anonymous user ID for single-user mode
+const ANONYMOUS_USER_ID = 'anonymous_user';
 
-  // Retroactively log the major changes we've made so far
+export default function Dashboard() {
+  const firestore = useFirestore();
+
   useEffect(() => {
     logChange("Initialized project with dashboard layout", "feature");
     logChange("Added floating stream cards with hover animations", "feature");
@@ -29,42 +25,27 @@ export default function Dashboard() {
     logChange("Added navigation between dashboard and stream pages", "feature");
     logChange("Connected dashboard to live Firestore database", "update");
     logChange("Implemented localStorage-based change logging", "feature");
+    logChange("Seeded database with initial sample data", "update");
   }, []);
 
-
-  const handleSeedData = async () => {
-    if (!user) return;
-    setIsSeeding(true);
-    const result = await seedInitialData(user.uid);
-    if (result.success) {
-      toast({ title: "Success", description: result.success });
-      logChange("Seeded database with initial sample data", "update");
-    } else if (result.error) {
-      toast({ variant: 'destructive', title: "Error", description: result.error });
-    }
-    setIsSeeding(false);
-  }
-
-  // Memoize Firestore queries
-  const streamsQuery = useMemoFirebase(() => 
-    user ? query(collection(firestore, 'users', user.uid, 'streams')) : null,
-    [user, firestore]
-  );
-  
-  const tasksQuery = useMemoFirebase(() => 
-    user 
-      ? query(
-          collectionGroup(firestore, 'tasks'), 
-          where('priority', '==', 'High'),
-          where('userId', '==', user.uid)
-        ) 
-      : null,
-    [user, firestore]
+  // Memoize Firestore queries using the anonymous user ID
+  const streamsQuery = useMemoFirebase(() =>
+    query(collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams')),
+    [firestore]
   );
 
-  const metricsDocRef = useMemoFirebase(() => 
-    user ? doc(firestore, 'users', user.uid, 'dailyMetrics', new Date().toISOString().split('T')[0]) : null,
-    [user, firestore]
+  const tasksQuery = useMemoFirebase(() =>
+    query(
+      collectionGroup(firestore, 'tasks'),
+      where('priority', '==', 'High'),
+      where('userId', '==', ANONYMOUS_USER_ID)
+    ),
+    [firestore]
+  );
+
+  const metricsDocRef = useMemoFirebase(() =>
+    doc(firestore, 'users', ANONYMOUS_USER_ID, 'dailyMetrics', new Date().toISOString().split('T')[0]),
+    [firestore]
   );
 
   const { data: streamsData, isLoading: streamsLoading } = useCollection<Stream>(streamsQuery);
@@ -72,51 +53,21 @@ export default function Dashboard() {
   const { data: priorityTasksData, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
 
   const streamsWithTopics = useMemo(() => {
-    // This is a placeholder for a more complex aggregation logic that would
-    // typically be done on the backend or with multiple queries.
-    // For now, we will simulate this by fetching topics for each stream.
-    // This is NOT efficient and should be optimized in a real app.
     return streamsData;
   }, [streamsData]);
   
   const priorityTasks = useMemo(() => {
     if (!priorityTasksData) return [];
-    // The query is now user-specific, so no client-side filtering is needed.
     return priorityTasksData
       .filter(task => task.status !== 'Done')
       .slice(0, 3);
   }, [priorityTasksData]);
-
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-        <Header />
-        <main className="container mx-auto px-4 py-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-800">Welcome to Zurvan</h2>
-          <p className="mt-4 text-gray-600">Please sign in to view your learning dashboard.</p>
-        </main>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <Header />
       
       <main className="container mx-auto px-4 py-8 max-w-7xl">
-        
-        {/* Temporary Data Seeding Button */}
-        {streamsData && streamsData.length === 0 && !streamsLoading && (
-          <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded-lg mb-8 text-center">
-            <p className="font-bold">Your database is empty!</p>
-            <p className="mb-4">Click the button below to populate your dashboard with sample learning streams.</p>
-            <Button onClick={handleSeedData} disabled={isSeeding}>
-              {isSeeding ? 'Seeding Data...' : 'Seed Initial Data'}
-            </Button>
-          </div>
-        )}
-
         <section className="mb-16">
           <FloatingStreamCards streams={streamsWithTopics} isLoading={streamsLoading} />
         </section>

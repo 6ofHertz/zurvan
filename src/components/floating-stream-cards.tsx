@@ -4,10 +4,12 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import type { Stream, Topic } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCollection, useMemoFirebase } from '@/firebase';
+import { useCollection, useMemoFirebase, useFirestore } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { useUser, useFirestore } from '@/firebase';
 import { useMemo } from 'react';
+
+// Hardcoded anonymous user ID for single-user mode
+const ANONYMOUS_USER_ID = 'anonymous_user';
 
 interface FloatingStreamCardsProps {
   streams: Stream[] | null;
@@ -20,12 +22,11 @@ interface StreamTopicsProps {
 
 // A sub-component to fetch and calculate metrics for a single stream
 function StreamMetrics({ stream }: StreamTopicsProps) {
-  const { user } = useUser();
   const firestore = useFirestore();
 
   const topicsQuery = useMemoFirebase(() => 
-    user ? collection(firestore, 'users', user.uid, 'streams', stream.id, 'topics') : null,
-    [user, firestore, stream.id]
+    collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams', stream.id, 'topics'),
+    [firestore, stream.id]
   );
   
   const { data: topics, isLoading } = useCollection<Topic>(topicsQuery);
@@ -36,8 +37,6 @@ function StreamMetrics({ stream }: StreamTopicsProps) {
     const totalProgress = topics.reduce((acc, t) => acc + t.progress, 0);
     const progress = topics.length > 0 ? totalProgress / topics.length : 0;
     
-    // In a real app, tasks would likely be a sub-collection as well.
-    // For now, we assume they are on the topic doc.
     const tasksCount = topics.reduce((acc, t) => acc + (t.tasks?.length || 0), 0);
 
     return { progress, tasksCount };
@@ -160,7 +159,7 @@ export function FloatingStreamCards({ streams, isLoading }: FloatingStreamCardsP
         
         {!isLoading && (!streams || streams.length === 0) && (
             <div className="md:col-span-2 lg:col-span-4 text-center text-gray-500 py-10">
-                {/* This message is now shown on the main page when needed */}
+                <p>No learning streams found. Your database might be empty.</p>
             </div>
         )}
       </div>

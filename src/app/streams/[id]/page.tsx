@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useDoc, useUser, useMemoFirebase, useFirestore, useCollection } from '@/firebase';
+import { useDoc, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
 import { Header } from '@/components/header';
 import Link from 'next/link';
@@ -11,18 +11,20 @@ import type { Stream, Topic } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+// Hardcoded anonymous user ID for single-user mode
+const ANONYMOUS_USER_ID = 'anonymous_user';
+
 export default function StreamDetailPage({ params }: { params: { id: string } }) {
-  const { user } = useUser();
   const firestore = useFirestore();
 
   const streamDocRef = useMemoFirebase(() =>
-    user ? doc(firestore, 'users', user.uid, 'streams', params.id) : null,
-    [user, firestore, params.id]
+    doc(firestore, 'users', ANONYMOUS_USER_ID, 'streams', params.id),
+    [firestore, params.id]
   );
 
   const topicsQueryRef = useMemoFirebase(() =>
-    user ? collection(firestore, 'users', user.uid, 'streams', params.id, 'topics') : null,
-    [user, firestore, params.id]
+    collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams', params.id, 'topics'),
+    [firestore, params.id]
   );
 
   const { data: stream, isLoading: isStreamLoading } = useDoc<Stream>(streamDocRef);
@@ -62,7 +64,7 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
         <Header />
         <div className="container mx-auto px-4 py-8 text-center">
           <h2 className="text-2xl font-bold">Stream not found</h2>
-          <p className="text-gray-600 mt-2">It might still be loading or you may not have access.</p>
+          <p className="text-gray-600 mt-2">The requested stream does not exist or could not be loaded.</p>
           <Button asChild variant="link" className="mt-4">
             <Link href="/">← Back to Dashboard</Link>
           </Button>
