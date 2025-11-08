@@ -31,7 +31,7 @@ export function AnimatedMetrics({ metrics, isLoading }: AnimatedMetricsProps) {
 
   const quickMetrics = [
     { label: 'Current Streak', value: metrics?.streak || 0, unit: 'days', icon: '🔥' },
-    { label: 'Weekly Focus', value: metrics?.totalFocusTime || 0, unit: 'mins', icon: '⏱️' },
+    { label: 'Today\'s Focus', value: metrics?.totalFocusTime || 0, unit: 'mins', icon: '⏱️' },
     { label: 'Tasks Completed', value: metrics?.tasksCompleted || 0, unit: 'tasks', icon: '✅' },
     { label: 'Streams Touched', value: metrics?.streamsTouched || 0, unit: 'topics', icon: '🎯' }
   ];

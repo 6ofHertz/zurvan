@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useDoc, useUser, useMemoFirebase } from '@/firebase';
-import { doc, getFirestore } from 'firebase/firestore';
+import { useDoc, useUser, useMemoFirebase, useFirestore } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { Header } from '@/components/header';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import type { Stream } from '@/lib/types';
 
 export default function StreamDetailPage({ params }: { params: { id: string } }) {
   const { user } = useUser();
-  const firestore = getFirestore();
+  const firestore = useFirestore();
 
   const streamDocRef = useMemoFirebase(() =>
     user ? doc(firestore, 'users', user.uid, 'streams', params.id) : null,
@@ -44,6 +44,7 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
         <Header />
         <div className="container mx-auto px-4 py-8 text-center">
           <h2 className="text-2xl font-bold">Stream not found</h2>
+          <p className="text-gray-600 mt-2">It might still be loading or you may not have access.</p>
           <Button asChild variant="link" className="mt-4">
             <Link href="/">← Back to Dashboard</Link>
           </Button>
@@ -59,7 +60,7 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
       <Header />
       
       <div className="container mx-auto px-4 py-8">
-        <Button asChild variant="outline" className="mb-6">
+        <Button asChild variant="outline" className="mb-6 bg-white/50">
             <Link href="/">
               ← Back to Dashboard
             </Link>
