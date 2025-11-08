@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useCollection, useUser, useMemoFirebase, useFirestore, useDoc } from '@/firebase';
 import { collection, query, where, doc, collectionGroup } from 'firebase/firestore';
 import { Header } from '@/components/header';
@@ -11,6 +11,8 @@ import type { Stream, Task, DailyMetrics, Topic } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { seedInitialData } from './actions';
 import { useToast } from '@/hooks/use-toast';
+import { logChange } from '@/lib/change-logger';
+import { ChangeTimeline } from '@/components/change-timeline';
 
 export default function Dashboard() {
   const { user } = useUser();
@@ -18,12 +20,25 @@ export default function Dashboard() {
   const [isSeeding, setIsSeeding] = useState(false);
   const { toast } = useToast();
 
+  // Retroactively log the major changes we've made so far
+  useEffect(() => {
+    logChange("Initialized project with dashboard layout", "feature");
+    logChange("Added floating stream cards with hover animations", "feature");
+    logChange("Implemented animated metrics for analytics", "feature");
+    logChange("Enabled Firebase authentication and created sign-in page", "feature");
+    logChange("Added navigation between dashboard and stream pages", "feature");
+    logChange("Connected dashboard to live Firestore database", "update");
+    logChange("Implemented localStorage-based change logging", "feature");
+  }, []);
+
+
   const handleSeedData = async () => {
     if (!user) return;
     setIsSeeding(true);
     const result = await seedInitialData(user.uid);
     if (result.success) {
       toast({ title: "Success", description: result.success });
+      logChange("Seeded database with initial sample data", "update");
     } else if (result.error) {
       toast({ variant: 'destructive', title: "Error", description: result.error });
     }
@@ -97,10 +112,15 @@ export default function Dashboard() {
         <section className="mb-16">
           <FloatingStreamCards streams={streamsWithTopics} isLoading={streamsLoading} />
         </section>
-
-        <section className="mb-16">
-          <TodayFocus tasks={priorityTasks} isLoading={tasksLoading} />
-        </section>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
+            <div className="lg:col-span-2">
+                <TodayFocus tasks={priorityTasks} isLoading={tasksLoading} />
+            </div>
+            <div>
+                <ChangeTimeline />
+            </div>
+        </div>
 
         <section>
           <AnimatedMetrics metrics={metricsData} isLoading={metricsLoading} />
