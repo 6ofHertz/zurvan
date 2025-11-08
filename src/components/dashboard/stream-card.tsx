@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -124,36 +125,40 @@ export default function StreamCard({ stream }: StreamCardProps) {
           <Accordion type="single" collapsible className="w-full">
             {stream.topics.map((topic) => (
               <AccordionItem value={topic.id} key={topic.id}>
-                <AccordionTrigger className="hover:no-underline">
-                  <div className="flex items-center justify-between w-full pr-4">
-                     <div className="flex-1 text-left">
-                        <span className="font-semibold">{topic.name}</span>
-                     </div>
-                    <div className="flex items-center gap-4 ml-4">
-                      <Progress value={topic.progress} className="w-24 md:w-32" />
-                      <span className="text-sm text-muted-foreground">{topic.progress}%</span>
-                       <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
-                                  <MoreVertical className="h-4 w-4" />
-                              </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-                              <DropdownMenuItem onSelect={() => handleEditTopic(topic)}>
-                                  <PenSquare className="mr-2 h-4 w-4" /> Edit Topic
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onSelect={() => handleAddTask(topic)}>
-                                  <Plus className="mr-2 h-4 w-4" /> Add Task
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
-                                  <Trash2 className="mr-2 h-4 w-4" /> Delete Topic
-                              </DropdownMenuItem>
-                          </DropdownMenuContent>
-                      </DropdownMenu>
+                <div className="flex items-center w-full">
+                  <AccordionTrigger className="hover:no-underline flex-1 pr-4">
+                    <div className="flex items-center justify-between w-full">
+                      <div className="flex-1 text-left">
+                          <span className="font-semibold">{topic.name}</span>
+                      </div>
+                      <div className="flex items-center gap-4 ml-4">
+                        <Progress value={topic.progress} className="w-24 md:w-32" />
+                        <span className="text-sm text-muted-foreground">{topic.progress}%</span>
+                      </div>
                     </div>
+                  </AccordionTrigger>
+                  <div className="pl-2">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <MoreVertical className="h-4 w-4" />
+                          </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                          <DropdownMenuItem onSelect={() => handleEditTopic(topic)}>
+                              <PenSquare className="mr-2 h-4 w-4" /> Edit Topic
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => handleAddTask(topic)}>
+                              <Plus className="mr-2 h-4 w-4" /> Add Task
+                          </DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                              <Trash2 className="mr-2 h-4 w-4" /> Delete Topic
+                          </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
-                </AccordionTrigger>
+                </div>
                 <AccordionContent className="bg-accent/10 dark:bg-accent/20 rounded-md p-4">
                   <div className="flex justify-between items-center mb-4 text-sm text-muted-foreground">
                     <p>Last activity: {format(new Date(topic.lastActivity), "MMM dd, yyyy")}</p>
