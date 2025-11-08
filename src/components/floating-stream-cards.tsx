@@ -52,77 +52,79 @@ function StreamMetrics({ stream }: StreamTopicsProps) {
   }
 
   return (
-    <Link href={`/streams/${stream.id}`} legacyBehavior>
-      <motion.a
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        whileHover={{ 
-          y: -8,
-          scale: 1.02,
-          transition: { duration: 0.2 }
-        }}
-        className="relative cursor-pointer block h-full"
-      >
-        <div className="bg-white rounded-2xl p-6 shadow-xl border border-gray-100 hover:shadow-2xl transition-all duration-300 h-full flex flex-col">
-          
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-3">
-              <div className={`w-12 h-12 rounded-xl ${gradient} flex items-center justify-center text-white text-lg font-bold`}>
-                {stream.name.charAt(0)}
+    <motion.div
+      key={stream.id}
+      initial={{ opacity: 0, y: 50 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ 
+        y: -8,
+        scale: 1.02,
+        transition: { duration: 0.2 }
+      }}
+    >
+      <Link href={`/streams/${stream.id}`} legacyBehavior>
+        <a className="relative cursor-pointer block h-full">
+          <div className="bg-white rounded-2xl p-6 shadow-xl border border-gray-100 hover:shadow-2xl transition-all duration-300 h-full flex flex-col">
+            
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <div className={`w-12 h-12 rounded-xl ${gradient} flex items-center justify-center text-white text-lg font-bold`}>
+                  {stream.name.charAt(0)}
+                </div>
+                <div>
+                  <h3 className="font-bold text-gray-900">{stream.name}</h3>
+                  <p className="text-sm text-gray-500 line-clamp-1">{stream.description}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-bold text-gray-900">{stream.name}</h3>
-                <p className="text-sm text-gray-500 line-clamp-1">{stream.description}</p>
+            </div>
+
+            <div className="relative w-20 h-20 mx-auto mb-4">
+              <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke="#e5e7eb" strokeWidth="8" fill="none" />
+                <motion.circle
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  stroke={`url(#gradient-${stream.id})`}
+                  strokeWidth="8"
+                  fill="none"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: progress / 100 }}
+                  transition={{ duration: 1.5 }}
+                />
+                <defs>
+                  <linearGradient id={`gradient-${stream.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor={fromColor} />
+                    <stop offset="100%" stopColor={toColorHex} />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <span className="text-lg font-bold text-gray-900">{Math.round(progress)}%</span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 text-center text-sm">
+              <div className={`p-2 rounded-lg bg-${streamColor}-50`}>
+                <div className="font-semibold text-gray-900">{tasksCount}</div>
+                <div className="text-gray-500">Tasks</div>
+              </div>
+              <div className={`p-2 rounded-lg bg-${streamColor}-50`}>
+                <div className="font-semibold text-gray-900">{topics?.length || 0}</div>
+                <div className="text-gray-500">Topics</div>
+              </div>
+            </div>
+
+            <div className="mt-auto pt-4">
+              <div className={`w-full text-center py-2 px-4 rounded-xl font-semibold text-white transition-all hover:shadow-lg ${gradient}`}>
+                Explore →
               </div>
             </div>
           </div>
-
-          <div className="relative w-20 h-20 mx-auto mb-4">
-            <svg className="w-20 h-20 transform -rotate-90" viewBox="0 0 100 100">
-              <circle cx="50" cy="50" r="40" stroke="#e5e7eb" strokeWidth="8" fill="none" />
-              <motion.circle
-                cx="50"
-                cy="50"
-                r="40"
-                stroke={`url(#gradient-${stream.id})`}
-                strokeWidth="8"
-                fill="none"
-                strokeLinecap="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: progress / 100 }}
-                transition={{ duration: 1.5 }}
-              />
-              <defs>
-                <linearGradient id={`gradient-${stream.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor={fromColor} />
-                  <stop offset="100%" stopColor={toColorHex} />
-                </linearGradient>
-              </defs>
-            </svg>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-lg font-bold text-gray-900">{Math.round(progress)}%</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 text-center text-sm">
-            <div className={`p-2 rounded-lg bg-${streamColor}-50`}>
-              <div className="font-semibold text-gray-900">{tasksCount}</div>
-              <div className="text-gray-500">Tasks</div>
-            </div>
-            <div className={`p-2 rounded-lg bg-${streamColor}-50`}>
-              <div className="font-semibold text-gray-900">{topics?.length || 0}</div>
-              <div className="text-gray-500">Topics</div>
-            </div>
-          </div>
-
-          <div className="mt-auto pt-4">
-            <div className={`w-full text-center py-2 px-4 rounded-xl font-semibold text-white transition-all hover:shadow-lg ${gradient}`}>
-              Explore →
-            </div>
-          </div>
-        </div>
-      </motion.a>
-    </Link>
+        </a>
+      </Link>
+    </motion.div>
   );
 }
 

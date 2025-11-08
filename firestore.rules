@@ -8,16 +8,9 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Allow read/write access to the data for the hardcoded anonymous user.
-    match /users/anonymous_user/{path=**} {
+    // TEMPORARY: Allow everything for development
+    match /{document=**} {
       allow read, write: if true;
-    }
-
-    // This rule allows for collection group queries on 'tasks' to work
-    // by checking that the query includes a filter for the anonymous user ID.
-    match /{path=**}/tasks/{taskId} {
-      allow list: if request.query.resource.data.userId == 'anonymous_user';
     }
   }
 }
