@@ -1,0 +1,417 @@
+{
+  "entities": {
+    "Stream": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Stream",
+      "type": "object",
+      "description": "Represents a learning stream with customizable properties.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the stream entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the learning stream."
+        },
+        "color": {
+          "type": "string",
+          "description": "Color associated with the learning stream, represented as a hex code."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the learning stream."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "color",
+        "description"
+      ]
+    },
+    "Topic": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Topic",
+      "type": "object",
+      "description": "Represents a learning topic within a stream.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the topic entity."
+        },
+        "streamId": {
+          "type": "string",
+          "description": "Reference to Stream. (Relationship: Stream 1:N Topic)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the learning topic."
+        },
+        "progressPercentage": {
+          "type": "number",
+          "description": "Progress percentage of the learning topic (0-100)."
+        },
+        "lastActivity": {
+          "type": "string",
+          "description": "Date and time of the last activity on the topic.",
+          "format": "date-time"
+        },
+        "certificationLink": {
+          "type": "string",
+          "description": "Link to the certification for the topic, if applicable.",
+          "format": "uri"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Personal notes related to the topic."
+        }
+      },
+      "required": [
+        "id",
+        "streamId",
+        "name",
+        "progressPercentage",
+        "lastActivity"
+      ]
+    },
+    "Task": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Task",
+      "type": "object",
+      "description": "Represents an individual task associated with a learning topic.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the task entity."
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Reference to Topic. (Relationship: Topic 1:N Task)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the task."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of task (e.g., reading, exercise, project)."
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the task (e.g., to-do, in progress, completed)."
+        },
+        "priority": {
+          "type": "string",
+          "description": "Priority of the task (e.g., high, medium, low)."
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Due date of the task.",
+          "format": "date-time"
+        },
+        "dayOfWeek": {
+          "type": "string",
+          "description": "Day of the week for the task."
+        },
+        "month": {
+          "type": "string",
+          "description": "Month for the task."
+        },
+        "timeOfDay": {
+          "type": "string",
+          "description": "Time of day for the task."
+        },
+        "screenshotUrls": {
+          "type": "array",
+          "description": "Array of URLs of uploaded screenshots as proof.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "topicId",
+        "name",
+        "type",
+        "status",
+        "priority"
+      ]
+    },
+    "FocusSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FocusSession",
+      "type": "object",
+      "description": "Represents a focus session for a specific topic and task.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the focus session entity."
+        },
+        "topicId": {
+          "type": "string",
+          "description": "Reference to Topic. (Relationship: Topic 1:N FocusSession)"
+        },
+        "taskId": {
+          "type": "string",
+          "description": "Reference to Task. (Relationship: Task 1:N FocusSession)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Start time of the focus session.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "End time of the focus session.",
+          "format": "date-time"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Duration of the focus session in seconds."
+        },
+        "mode": {
+          "type": "string",
+          "description": "Focus session mode (e.g., pomodoro, simple)."
+        }
+      },
+      "required": [
+        "id",
+        "topicId",
+        "taskId",
+        "startTime",
+        "endTime",
+        "durationSeconds",
+        "mode"
+      ]
+    },
+    "DailyMetrics": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DailyMetrics",
+      "type": "object",
+      "description": "Represents aggregated daily metrics.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the daily metrics entity."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date for which the metrics are aggregated.",
+          "format": "date-time"
+        },
+        "totalFocusTimeSeconds": {
+          "type": "number",
+          "description": "Total focus time in seconds for the day."
+        },
+        "tasksCompleted": {
+          "type": "number",
+          "description": "Number of tasks completed for the day."
+        },
+        "streamsTouched": {
+          "type": "number",
+          "description": "Number of streams touched for the day."
+        },
+        "streak": {
+          "type": "number",
+          "description": "Represents a user's current streak."
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "totalFocusTimeSeconds",
+        "tasksCompleted",
+        "streamsTouched"
+      ]
+    },
+    "Priority": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Priority",
+      "type": "object",
+      "description": "Represents a user-defined daily priority.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the priority entity."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date for which the priority is set.",
+          "format": "date-time"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the priority."
+        },
+        "estimatedTimeSeconds": {
+          "type": "number",
+          "description": "Estimated time in seconds to complete the priority."
+        },
+        "recommendedTiming": {
+          "type": "string",
+          "description": "Recommended timing for the priority."
+        }
+      },
+      "required": [
+        "id",
+        "date",
+        "name",
+        "estimatedTimeSeconds",
+        "recommendedTiming"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/streams/{streamId}",
+        "definition": {
+          "entityName": "Stream",
+          "schema": {
+            "$ref": "#/backend/entities/Stream"
+          },
+          "description": "Stores learning streams owned by a specific user. Path-based ownership ensures only the user can access their own streams.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user."
+            },
+            {
+              "name": "streamId",
+              "description": "The ID of the stream."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/streams/{streamId}/topics/{topicId}",
+        "definition": {
+          "entityName": "Topic",
+          "schema": {
+            "$ref": "#/backend/entities/Topic"
+          },
+          "description": "Stores learning topics within a stream, owned by a specific user. Path-based ownership inherited from the stream.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user."
+            },
+            {
+              "name": "streamId",
+              "description": "The ID of the stream."
+            },
+            {
+              "name": "topicId",
+              "description": "The ID of the topic."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/streams/{streamId}/topics/{topicId}/tasks/{taskId}",
+        "definition": {
+          "entityName": "Task",
+          "schema": {
+            "$ref": "#/backend/entities/Task"
+          },
+          "description": "Stores individual tasks associated with a learning topic, owned by a specific user. Path-based ownership inherited from the topic.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user."
+            },
+            {
+              "name": "streamId",
+              "description": "The ID of the stream."
+            },
+            {
+              "name": "topicId",
+              "description": "The ID of the topic."
+            },
+            {
+              "name": "taskId",
+              "description": "The ID of the task."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/streams/{streamId}/topics/{topicId}/focusSessions/{focusSessionId}",
+        "definition": {
+          "entityName": "FocusSession",
+          "schema": {
+            "$ref": "#/backend/entities/FocusSession"
+          },
+          "description": "Stores focus sessions for a specific topic and task, owned by a specific user. Path-based ownership inherited from the topic and task.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user."
+            },
+            {
+              "name": "streamId",
+              "description": "The ID of the stream."
+            },
+            {
+              "name": "topicId",
+              "description": "The ID of the topic."
+            },
+            {
+              "name": "focusSessionId",
+              "description": "The ID of the focus session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/dailyMetrics/{dailyMetricsId}",
+        "definition": {
+          "entityName": "DailyMetrics",
+          "schema": {
+            "$ref": "#/backend/entities/DailyMetrics"
+          },
+          "description": "Stores aggregated daily metrics for a user. Path-based ownership ensures only the user can access their own metrics.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user."
+            },
+            {
+              "name": "dailyMetricsId",
+              "description": "The ID of the daily metrics document (typically the date)."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/priorities/{priorityId}",
+        "definition": {
+          "entityName": "Priority",
+          "schema": {
+            "$ref": "#/backend/entities/Priority"
+          },
+          "description": "Stores user-defined daily priorities. Path-based ownership ensures only the user can access their own priorities.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The ID of the user."
+            },
+            {
+              "name": "priorityId",
+              "description": "The ID of the priority."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, DBAC, and support secure list operations (QAPs). User-owned data is structured under `/users/{userId}` for clear ownership. Collaborative data patterns (Membership Map) are not directly applicable here, as the application focuses on personal learning management rather than shared resources. Daily metrics and priorities are structured to allow easy aggregation and retrieval.\n\nAuthorization Independence:\n    *   Each document's access control is determined by the path and/or the user's authentication status (request.auth.uid). No `get()` calls are needed in the security rules.\n\nQAPs Support:\n    *   The structure facilitates secure list operations because data with different access requirements are stored in separate collections, enabling simple and secure rules.\n    *   Path-based ownership (`/users/{userId}/...`) ensures that only the authenticated user can access their own data."
+  }
+}
