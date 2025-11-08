@@ -17,43 +17,51 @@ const ANONYMOUS_USER_ID = 'anonymous_user';
 
 export default function Dashboard() {
   const firestore = useFirestore();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    // Automatically sign in the user anonymously on component mount.
-    // This is non-blocking and will allow Firestore rules to pass.
     const auth = getAuth();
-    signInAnonymously(auth).catch(error => {
-      console.error("Anonymous sign-in failed:", error);
-    });
-
-    logChange("Initialized project with dashboard layout", "feature");
-    logChange("Added floating stream cards with hover animations", "feature");
-    logChange("Implemented animated metrics for analytics", "feature");
-    logChange("Enabled Firebase authentication and created sign-in page", "feature");
-    logChange("Added navigation between dashboard and stream pages", "feature");
-    logChange("Connected dashboard to live Firestore database", "update");
-    logChange("Implemented localStorage-based change logging", "feature");
-    logChange("Seeded database with initial sample data", "update");
+    signInAnonymously(auth)
+      .then(() => {
+        setIsAuthenticated(true);
+        // Log changes only after successful authentication
+        logChange("Initialized project with dashboard layout", "feature");
+        logChange("Added floating stream cards with hover animations", "feature");
+        logChange("Implemented animated metrics for analytics", "feature");
+        logChange("Enabled Firebase authentication and created sign-in page", "feature");
+        logChange("Added navigation between dashboard and stream pages", "feature");
+        logChange("Connected dashboard to live Firestore database", "update");
+        logChange("Implemented localStorage-based change logging", "feature");
+        logChange("Seeded database with initial sample data", "update");
+      })
+      .catch(error => {
+        console.error("Anonymous sign-in failed:", error);
+      });
   }, []);
 
-  // Memoize Firestore queries using the anonymous user ID
   const streamsQuery = useMemoFirebase(() =>
-    query(collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams')),
-    [firestore]
+    isAuthenticated
+      ? query(collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams'))
+      : null,
+    [firestore, isAuthenticated]
   );
 
   const tasksQuery = useMemoFirebase(() =>
-    query(
-      collectionGroup(firestore, 'tasks'),
-      where('priority', '==', 'High'),
-      where('userId', '==', ANONYMOUS_USER_ID)
-    ),
-    [firestore]
+    isAuthenticated
+      ? query(
+          collectionGroup(firestore, 'tasks'),
+          where('priority', '==', 'High'),
+          where('userId', '==', ANONYMOUS_USER_ID)
+        )
+      : null,
+    [firestore, isAuthenticated]
   );
 
   const metricsDocRef = useMemoFirebase(() =>
-    doc(firestore, 'users', ANONYMOUS_USER_ID, 'dailyMetrics', new Date().toISOString().split('T')[0]),
-    [firestore]
+    isAuthenticated
+      ? doc(firestore, 'users', ANONYMOUS_USER_ID, 'dailyMetrics', new Date().toISOString().split('T')[0])
+      : null,
+    [firestore, isAuthenticated]
   );
 
   const { data: streamsData, isLoading: streamsLoading } = useCollection<Stream>(streamsQuery);
@@ -71,18 +79,20 @@ export default function Dashboard() {
       .slice(0, 3);
   }, [priorityTasksData]);
 
+  const isLoading = streamsLoading || metricsLoading || tasksLoading;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <Header />
       
       <main className="container mx-auto px-4 py-8 max-w-7xl">
         <section className="mb-16">
-          <FloatingStreamCards streams={streamsWithTopics} isLoading={streamsLoading} />
+          <FloatingStreamCards streams={streamsWithTopics} isLoading={isLoading} />
         </section>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
             <div className="lg:col-span-2">
-                <TodayFocus tasks={priorityTasks} isLoading={tasksLoading} />
+                <TodayFocus tasks={priorityTasks} isLoading={isLoading} />
             </div>
             <div>
                 <ChangeTimeline />
@@ -90,7 +100,7 @@ export default function Dashboard() {
         </div>
 
         <section>
-          <AnimatedMetrics metrics={metricsData} isLoading={metricsLoading} />
+          <AnimatedMetrics metrics={metricsData} isLoading={isLoading} />
         </section>
       </main>
     </div>
