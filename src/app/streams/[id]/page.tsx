@@ -1,13 +1,15 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useDoc, useUser, useMemoFirebase, useFirestore } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useDoc, useUser, useMemoFirebase, useFirestore, useCollection } from '@/firebase';
+import { doc, collection } from 'firebase/firestore';
 import { Header } from '@/components/header';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Stream } from '@/lib/types';
+import type { Stream, Topic } from '@/lib/types';
+import { Progress } from '@/components/ui/progress';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function StreamDetailPage({ params }: { params: { id: string } }) {
   const { user } = useUser();
@@ -18,7 +20,20 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
     [user, firestore, params.id]
   );
 
-  const { data: stream, isLoading } = useDoc<Stream>(streamDocRef);
+  const topicsQueryRef = useMemoFirebase(() =>
+    user ? collection(firestore, 'users', user.uid, 'streams', params.id, 'topics') : null,
+    [user, firestore, params.id]
+  );
+
+  const { data: stream, isLoading: isStreamLoading } = useDoc<Stream>(streamDocRef);
+  const { data: topics, isLoading: areTopicsLoading } = useCollection<Topic>(topicsQueryRef);
+
+  const isLoading = isStreamLoading || areTopicsLoading;
+
+  const progress = useMemo(() => {
+    if (!topics || topics.length === 0) return 0;
+    return topics.reduce((acc, t) => acc + t.progress, 0) / topics.length;
+  }, [topics]);
 
   if (isLoading) {
     return (
@@ -30,7 +45,10 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
             <div className="bg-white rounded-2xl p-8 shadow-lg">
               <Skeleton className="h-8 w-3/4 mb-4" />
               <Skeleton className="h-6 w-1/2 mb-8" />
-              <Skeleton className="h-40 w-full rounded-lg" />
+              <div className="space-y-4">
+                <Skeleton className="h-24 w-full rounded-lg" />
+                <Skeleton className="h-24 w-full rounded-lg" />
+              </div>
             </div>
           </div>
         </div>
@@ -53,7 +71,6 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
     );
   }
 
-  const progress = stream.topics.reduce((acc, t) => acc + t.progress, 0) / (stream.topics.length || 1);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
@@ -67,21 +84,39 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
         </Button>
         
         <div className="max-w-4xl mx-auto">
-          <div className="bg-white rounded-2xl p-8 shadow-lg">
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">
-              {stream.name}
-            </h1>
-            <p className="text-gray-600 mb-8">
-              {stream.description} - {Math.round(progress)}% Complete
-            </p>
-            
-            <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
-              <p className="text-gray-500">Stream detail content coming soon...</p>
-              <p className="text-sm text-gray-400 mt-2">
-                Topics, tasks, and progress analytics will appear here
+          <Card className="rounded-2xl shadow-lg overflow-hidden">
+            <CardHeader className="bg-white p-8">
+              <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
+                {stream.name}
+              </CardTitle>
+              <p className="text-gray-600">
+                {stream.description}
               </p>
-            </div>
-          </div>
+              <div className="flex items-center gap-4 mt-4">
+                <Progress value={progress} className="w-full h-3" />
+                <span className="font-semibold text-gray-700">{Math.round(progress)}%</span>
+              </div>
+            </CardHeader>
+            <CardContent className="p-8 bg-gray-50/70">
+              <h2 className="text-xl font-semibold text-gray-800 mb-6">Topics</h2>
+              <div className="space-y-4">
+                {topics && topics.length > 0 ? topics.map(topic => (
+                  <div key={topic.id} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                    <div className="flex justify-between items-center">
+                      <h3 className="font-semibold text-lg text-gray-800">{topic.name}</h3>
+                      <span className="text-sm font-medium text-gray-600">{topic.progress}% complete</span>
+                    </div>
+                     <Progress value={topic.progress} className="mt-3 h-2" />
+                    <p className="text-sm text-gray-500 mt-3 line-clamp-2">{topic.notes}</p>
+                  </div>
+                )) : (
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center">
+                    <p className="text-gray-500">No topics found for this stream yet.</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

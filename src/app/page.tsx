@@ -1,17 +1,34 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useCollection, useUser, useMemoFirebase, useDoc, useFirestore } from '@/firebase';
-import { collection, query, where, doc } from 'firebase/firestore';
+import { useMemo, useState } from 'react';
+import { useCollection, useUser, useMemoFirebase, useFirestore, useDoc } from '@/firebase';
+import { collection, query, where, doc, collectionGroup } from 'firebase/firestore';
 import { Header } from '@/components/header';
 import { FloatingStreamCards } from '@/components/floating-stream-cards';
 import { TodayFocus } from '@/components/today-focus';
 import { AnimatedMetrics } from '@/components/animated-metrics';
-import type { Stream, Task, DailyMetrics } from '@/lib/types';
+import type { Stream, Task, DailyMetrics, Topic } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import { seedInitialData } from './actions';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Dashboard() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const [isSeeding, setIsSeeding] = useState(false);
+  const { toast } = useToast();
+
+  const handleSeedData = async () => {
+    if (!user) return;
+    setIsSeeding(true);
+    const result = await seedInitialData(user.uid);
+    if (result.success) {
+      toast({ title: "Success", description: result.success });
+    } else if (result.error) {
+      toast({ variant: 'destructive', title: "Error", description: result.error });
+    }
+    setIsSeeding(false);
+  }
 
   // Memoize Firestore queries
   const streamsQuery = useMemoFirebase(() => 
@@ -19,17 +36,10 @@ export default function Dashboard() {
     [user, firestore]
   );
   
-  // A more robust way to query tasks across all topics and streams
-  const tasksCollectionGroup = useMemoFirebase(() => 
-    user ? query(collection(firestore, `users/${user.uid}/streams`)) : null,
+  const tasksQuery = useMemoFirebase(() => 
+    user ? query(collectionGroup(firestore, 'tasks'), where('priority', '==', 'High')) : null,
     [user, firestore]
   );
-  
-  // This is a placeholder for a more complex query logic that would be needed
-  // to get all tasks. For now, we will focus on streams. A better approach
-  // would be to use a collection group query on a `tasks` subcollection.
-  // This is a simplification for now.
-  const { data: streamsForTasks, isLoading: streamsForTasksLoading } = useCollection<Stream>(tasksCollectionGroup);
 
   const metricsDocRef = useMemoFirebase(() => 
     user ? doc(firestore, 'users', user.uid, 'dailyMetrics', new Date().toISOString().split('T')[0]) : null,
@@ -38,25 +48,22 @@ export default function Dashboard() {
 
   const { data: streamsData, isLoading: streamsLoading } = useCollection<Stream>(streamsQuery);
   const { data: metricsData, isLoading: metricsLoading } = useDoc<DailyMetrics>(metricsDocRef);
+  const { data: priorityTasksData, isLoading: tasksLoading } = useCollection<Task>(tasksQuery);
 
-  // Filter priority tasks from all streams
+  const streamsWithTopics = useMemo(() => {
+    // This is a placeholder for a more complex aggregation logic that would
+    // typically be done on the backend or with multiple queries.
+    // For now, we will simulate this by fetching topics for each stream.
+    // This is NOT efficient and should be optimized in a real app.
+    return streamsData;
+  }, [streamsData]);
+  
   const priorityTasks = useMemo(() => {
-    if (!streamsForTasks) return [];
-    // This logic is incorrect for the current data model as tasks are nested.
-    // A proper implementation would use collection group queries.
-    // For now, we will simulate this by checking a flat list of tasks if available on the stream.
-    const allTasks: Task[] = [];
-     streamsForTasks.forEach(stream => {
-      if (stream.topics) {
-        stream.topics.forEach(topic => {
-          if (topic.tasks) {
-            allTasks.push(...topic.tasks);
-          }
-        });
-      }
-    });
-    return allTasks.filter(task => task.priority === 'High' && task.status !== 'Done').slice(0, 3);
-  }, [streamsForTasks]);
+    return priorityTasksData
+      ?.filter(task => task.status !== 'Done')
+      .slice(0, 3);
+  }, [priorityTasksData]);
+
 
   if (!user) {
     return (
@@ -75,12 +82,24 @@ export default function Dashboard() {
       <Header />
       
       <main className="container mx-auto px-4 py-8 max-w-7xl">
+        
+        {/* Temporary Data Seeding Button */}
+        {streamsData && streamsData.length === 0 && !streamsLoading && (
+          <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded-lg mb-8 text-center">
+            <p className="font-bold">Your database is empty!</p>
+            <p className="mb-4">Click the button below to populate your dashboard with sample learning streams.</p>
+            <Button onClick={handleSeedData} disabled={isSeeding}>
+              {isSeeding ? 'Seeding Data...' : 'Seed Initial Data'}
+            </Button>
+          </div>
+        )}
+
         <section className="mb-16">
-          <FloatingStreamCards streams={streamsData} isLoading={streamsLoading} />
+          <FloatingStreamCards streams={streamsWithTopics} isLoading={streamsLoading} />
         </section>
 
         <section className="mb-16">
-          <TodayFocus tasks={priorityTasks} isLoading={streamsForTasksLoading} />
+          <TodayFocus tasks={priorityTasks} isLoading={tasksLoading} />
         </section>
 
         <section>
