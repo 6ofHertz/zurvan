@@ -62,8 +62,7 @@ function StreamMetrics({ stream }: StreamTopicsProps) {
         transition: { duration: 0.2 }
       }}
     >
-      <Link href={`/streams/${stream.id}`} legacyBehavior>
-        <a className="relative cursor-pointer block h-full">
+      <Link href={`/streams/${stream.id}`} className="relative cursor-pointer block h-full">
           <div className="bg-white rounded-2xl p-6 shadow-xl border border-gray-100 hover:shadow-2xl transition-all duration-300 h-full flex flex-col">
             
             <div className="flex items-center justify-between mb-4">
@@ -122,7 +121,6 @@ function StreamMetrics({ stream }: StreamTopicsProps) {
               </div>
             </div>
           </div>
-        </a>
       </Link>
     </motion.div>
   );

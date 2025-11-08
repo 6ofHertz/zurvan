@@ -25,8 +25,11 @@ const typeColors = {
 
 export function ChangeTimeline() {
   const [changes, setChanges] = useState<Change[]>([]);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
+
     function updateChanges() {
         if (typeof window !== 'undefined') {
             const storedChanges = JSON.parse(localStorage.getItem('zurvan-changes') || '[]');
@@ -36,13 +39,29 @@ export function ChangeTimeline() {
     
     updateChanges();
 
-    // Listen for storage changes to update the timeline in real-time
     window.addEventListener('storage', updateChanges);
 
     return () => {
       window.removeEventListener('storage', updateChanges);
     };
   }, []);
+
+  if (!isMounted) {
+    return (
+        <Card className="rounded-3xl shadow-xl border border-gray-100">
+            <CardHeader>
+                <CardTitle className="text-2xl font-bold text-gray-900 text-center">
+                System Evolution
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-4 max-h-80 overflow-y-auto pr-2">
+                    <p className="text-sm text-gray-500 text-center py-8">Loading changes...</p>
+                </div>
+            </CardContent>
+        </Card>
+    );
+  }
 
   return (
     <Card className="rounded-3xl shadow-xl border border-gray-100">
