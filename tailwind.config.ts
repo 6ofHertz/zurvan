@@ -2,6 +2,20 @@ import type {Config} from 'tailwindcss';
 
 export default {
   darkMode: ['class'],
+  safelist: [
+    'bg-blue-500',
+    'bg-red-500',
+    'bg-purple-500',
+    'bg-green-600',
+    'hover:bg-blue-700',
+    'hover:bg-red-700',
+    'hover:bg-purple-700',
+    'hover:bg-green-700',
+    'bg-blue-50',
+    'bg-red-50',
+    'bg-green-50',
+    'bg-purple-50'
+  ],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
