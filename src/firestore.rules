@@ -1,16 +1,17 @@
-/**
- * @fileoverview Firestore Security Rules for the Learning Management App.
- *
- * Core Philosophy:
- * This ruleset enforces a single-user model, ensuring that data for a hardcoded
- * anonymous user ID is accessible.
- */
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // TEMPORARY: Allow everything for development
+    // By default, deny all reads and writes.
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
+    }
+
+    // Allow access only to the data for the hardcoded anonymous user.
+    // This allows collectionGroup queries on 'tasks' as long as they
+    // filter by the correct userId.
+    match /users/anonymous_user/{path=**} {
+      allow read, write: if request.auth != null;
     }
   }
 }
