@@ -17,11 +17,13 @@ export default function Dashboard() {
       
       <main className="container mx-auto px-4 py-8 max-w-7xl">
         <section className="mb-16">
+          {/* Using mock data directly */}
           <FloatingStreamCards streams={streams} isLoading={isLoading} />
         </section>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
             <div className="lg:col-span-2">
+                {/* Using mock data directly */}
                 <TodayFocus tasks={priorityTasks} isLoading={isLoading} />
             </div>
             <div>
@@ -30,6 +32,7 @@ export default function Dashboard() {
         </div>
 
         <section>
+          {/* Using mock data directly */}
           <AnimatedMetrics metrics={dailyMetrics} isLoading={isLoading} />
         </section>
       </main>

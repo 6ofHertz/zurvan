@@ -5,7 +5,7 @@ import { Header } from '@/components/header';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Stream, Topic } from '@/lib/types';
+import type { Topic } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { streams as mockStreams } from '@/lib/data';

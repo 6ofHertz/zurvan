@@ -9,6 +9,13 @@ export const metadata: Metadata = {
   description: 'An application to manage and track your learning journey.',
 };
 
+// This wrapper ensures that Firebase is initialized on the client-side
+// but doesn't block the rendering of the children.
+function FirebaseWrapper({ children }: { children: React.ReactNode }) {
+  return <FirebaseClientProvider>{children}</FirebaseClientProvider>;
+}
+
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -22,10 +29,10 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased", 'min-h-screen bg-gray-50 font-sans')}>
-        <FirebaseClientProvider>
+        <FirebaseWrapper>
           {children}
           <Toaster />
-        </FirebaseClientProvider>
+        </FirebaseWrapper>
       </body>
     </html>
   );
