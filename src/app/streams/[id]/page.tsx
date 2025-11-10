@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { useDoc, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { doc, collection } from 'firebase/firestore';
+import { getAuth, signInAnonymously } from 'firebase/auth';
 import { Header } from '@/components/header';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -14,32 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 // Hardcoded anonymous user ID for single-user mode
 const ANONYMOUS_USER_ID = 'anonymous_user';
 
-export default function StreamDetailPage({ params }: { params: { id: string } }) {
-  const firestore = useFirestore();
-
-  const streamDocRef = useMemoFirebase(() =>
-    doc(firestore, 'users', ANONYMOUS_USER_ID, 'streams', params.id),
-    [firestore, params.id]
-  );
-
-  const topicsQueryRef = useMemoFirebase(() =>
-    collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams', params.id, 'topics'),
-    [firestore, params.id]
-  );
-
-  const { data: stream, isLoading: isStreamLoading } = useDoc<Stream>(streamDocRef);
-  const { data: topics, isLoading: areTopicsLoading } = useCollection<Topic>(topicsQueryRef);
-
-  const isLoading = isStreamLoading || areTopicsLoading;
-
-  const progress = useMemo(() => {
-    if (!topics || topics.length === 0) return 0;
-    return topics.reduce((acc, t) => acc + t.progress, 0) / topics.length;
-  }, [topics]);
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+const LoadingSkeleton = () => (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
         <Header />
         <div className="container mx-auto px-4 py-8">
           <Skeleton className="h-10 w-48 mb-6" />
@@ -54,8 +31,53 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
             </div>
           </div>
         </div>
-      </div>
-    );
+    </div>
+);
+
+
+export default function StreamDetailPage({ params }: { params: { id: string } }) {
+  const firestore = useFirestore();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const auth = getAuth();
+    // Use non-blocking anonymous sign-in
+    signInAnonymously(auth)
+      .then(() => {
+        setIsAuthenticated(true);
+      })
+      .catch((error) => {
+        console.error("Anonymous sign-in error:", error);
+        // Handle auth error if needed, for now, we just won't be authenticated
+      });
+  }, []);
+
+  const streamDocRef = useMemoFirebase(() =>
+    isAuthenticated
+      ? doc(firestore, 'users', ANONYMOUS_USER_ID, 'streams', params.id)
+      : null,
+    [firestore, params.id, isAuthenticated]
+  );
+
+  const topicsQueryRef = useMemoFirebase(() =>
+    isAuthenticated
+      ? collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams', params.id, 'topics')
+      : null,
+    [firestore, params.id, isAuthenticated]
+  );
+
+  const { data: stream, isLoading: isStreamLoading } = useDoc<Stream>(streamDocRef);
+  const { data: topics, isLoading: areTopicsLoading } = useCollection<Topic>(topicsQueryRef);
+
+  const isLoading = !isAuthenticated || isStreamLoading || areTopicsLoading;
+
+  const progress = useMemo(() => {
+    if (!topics || topics.length === 0) return 0;
+    return topics.reduce((acc, t) => acc + t.progress, 0) / topics.length;
+  }, [topics]);
+
+  if (isLoading) {
+    return <LoadingSkeleton />;
   }
 
   if (!stream) {
