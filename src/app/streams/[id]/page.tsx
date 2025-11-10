@@ -1,9 +1,6 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
-import { useDoc, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { doc, collection } from 'firebase/firestore';
-import { getAuth, signInAnonymously } from 'firebase/auth';
+import { useMemo } from 'react';
 import { Header } from '@/components/header';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -11,9 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { Stream, Topic } from '@/lib/types';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
-// Hardcoded anonymous user ID for single-user mode
-const ANONYMOUS_USER_ID = 'anonymous_user';
+import { streams as mockStreams } from '@/lib/data';
 
 const LoadingSkeleton = () => (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
@@ -36,44 +31,17 @@ const LoadingSkeleton = () => (
 
 
 export default function StreamDetailPage({ params }: { params: { id: string } }) {
-  const firestore = useFirestore();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // Using mock data, so not loading
+  const isLoading = false;
 
-  useEffect(() => {
-    const auth = getAuth();
-    // Use non-blocking anonymous sign-in
-    signInAnonymously(auth)
-      .then(() => {
-        setIsAuthenticated(true);
-      })
-      .catch((error) => {
-        console.error("Anonymous sign-in error:", error);
-        // Handle auth error if needed, for now, we just won't be authenticated
-      });
-  }, []);
-
-  const streamDocRef = useMemoFirebase(() =>
-    isAuthenticated
-      ? doc(firestore, 'users', ANONYMOUS_USER_ID, 'streams', params.id)
-      : null,
-    [firestore, params.id, isAuthenticated]
-  );
-
-  const topicsQueryRef = useMemoFirebase(() =>
-    isAuthenticated
-      ? collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams', params.id, 'topics')
-      : null,
-    [firestore, params.id, isAuthenticated]
-  );
-
-  const { data: stream, isLoading: isStreamLoading } = useDoc<Stream>(streamDocRef);
-  const { data: topics, isLoading: areTopicsLoading } = useCollection<Topic>(topicsQueryRef);
-
-  const isLoading = !isAuthenticated || isStreamLoading || areTopicsLoading;
+  // Find the stream and its topics from mock data
+  const stream = useMemo(() => mockStreams.find(s => s.id === params.id), [params.id]);
+  const topics = useMemo(() => stream?.topics || [], [stream]);
 
   const progress = useMemo(() => {
     if (!topics || topics.length === 0) return 0;
-    return topics.reduce((acc, t) => acc + t.progress, 0) / topics.length;
+    const totalProgress = topics.reduce((acc, t) => acc + t.progress, 0);
+    return totalProgress / topics.length;
   }, [topics]);
 
   if (isLoading) {
@@ -86,7 +54,7 @@ export default function StreamDetailPage({ params }: { params: { id: string } })
         <Header />
         <div className="container mx-auto px-4 py-8 text-center">
           <h2 className="text-2xl font-bold">Stream not found</h2>
-          <p className="text-gray-600 mt-2">The requested stream does not exist or could not be loaded.</p>
+          <p className="text-gray-600 mt-2">The requested stream does not exist in the mock data.</p>
           <Button asChild variant="link" className="mt-4">
             <Link href="/">← Back to Dashboard</Link>
           </Button>

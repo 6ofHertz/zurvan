@@ -1,74 +1,15 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useFirestore } from '@/firebase/provider';
-import { getAuth, signInAnonymously } from 'firebase/auth';
-import { collection, query, collectionGroup, where } from 'firebase/firestore';
-import { useCollection, useMemoFirebase } from '@/firebase';
-
 import { Header } from '@/components/header';
 import { FloatingStreamCards } from '@/components/floating-stream-cards';
 import { TodayFocus } from '@/components/today-focus';
 import { AnimatedMetrics } from '@/components/animated-metrics';
 import { ChangeTimeline } from '@/components/change-timeline';
-import type { Stream, Task, DailyMetrics } from '@/lib/types';
-
-// Hardcoded anonymous user ID for single-user mode
-const ANONYMOUS_USER_ID = 'anonymous_user';
+import { streams, priorityTasks, dailyMetrics } from '@/lib/data';
 
 export default function Dashboard() {
-  const firestore = useFirestore();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
-
-  useEffect(() => {
-    const auth = getAuth();
-    signInAnonymously(auth)
-      .then(() => {
-        setIsAuthenticated(true);
-      })
-      .catch((error) => {
-        console.error("Anonymous sign-in error:", error);
-      })
-      .finally(() => {
-        setIsAuthLoading(false);
-      });
-  }, []);
-
-  const streamsQuery = useMemoFirebase(() =>
-    isAuthenticated
-      ? query(collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams'))
-      : null,
-    [firestore, isAuthenticated]
-  );
-
-  const tasksQuery = useMemoFirebase(() =>
-    isAuthenticated
-      ? query(
-          collectionGroup(firestore, 'tasks'),
-          where('priority', '==', 'High'),
-          where('userId', '==', ANONYMOUS_USER_ID)
-        )
-      : null,
-    [firestore, isAuthenticated]
-  );
-
-  const { data: streams, isLoading: areStreamsLoading } = useCollection<Stream>(streamsQuery);
-  const { data: priorityTasks, isLoading: areTasksLoading } = useCollection<Task>(tasksQuery);
-
-  const isLoading = isAuthLoading || areStreamsLoading || areTasksLoading;
-
-  if (isAuthLoading) {
-    return (
-       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Initializing Zurvan...</p>
-        </div>
-      </div>
-    )
-  }
+  const isLoading = false; // Using mock data, so not loading
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
@@ -89,8 +30,7 @@ export default function Dashboard() {
         </div>
 
         <section>
-          {/* In the future, metrics will be fetched from Firestore */}
-          <AnimatedMetrics metrics={null} isLoading={isLoading} />
+          <AnimatedMetrics metrics={dailyMetrics} isLoading={isLoading} />
         </section>
       </main>
     </div>
