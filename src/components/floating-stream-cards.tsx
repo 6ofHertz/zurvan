@@ -4,52 +4,34 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import type { Stream, Topic } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCollection, useMemoFirebase, useFirestore } from '@/firebase';
-import { collection } from 'firebase/firestore';
 import { useMemo } from 'react';
-
-// Hardcoded anonymous user ID for single-user mode
-const ANONYMOUS_USER_ID = 'anonymous_user';
 
 interface FloatingStreamCardsProps {
   streams: Stream[] | null;
   isLoading: boolean;
 }
 
-interface StreamTopicsProps {
+interface StreamMetricsProps {
   stream: Stream;
 }
 
-// A sub-component to fetch and calculate metrics for a single stream
+// This component now just calculates metrics based on props
 function StreamMetrics({ stream }: StreamTopicsProps) {
-  const firestore = useFirestore();
-
-  const topicsQuery = useMemoFirebase(() => 
-    collection(firestore, 'users', ANONYMOUS_USER_ID, 'streams', stream.id, 'topics'),
-    [firestore, stream.id]
-  );
-  
-  const { data: topics, isLoading } = useCollection<Topic>(topicsQuery);
-
   const { progress, tasksCount } = useMemo(() => {
-    if (!topics) return { progress: 0, tasksCount: 0 };
+    if (!stream.topics || stream.topics.length === 0) return { progress: 0, tasksCount: 0 };
     
-    const totalProgress = topics.reduce((acc, t) => acc + t.progress, 0);
-    const progress = topics.length > 0 ? totalProgress / topics.length : 0;
+    const totalProgress = stream.topics.reduce((acc, t) => acc + (t.progress || 0), 0);
+    const progress = stream.topics.length > 0 ? totalProgress / stream.topics.length : 0;
     
-    const tasksCount = topics.reduce((acc, t) => acc + (t.tasks?.length || 0), 0);
+    const tasksCount = stream.topics.reduce((acc, t) => acc + (t.tasks?.length || 0), 0);
 
     return { progress, tasksCount };
-  }, [topics]);
+  }, [stream.topics]);
   
   const streamColor = stream.color || 'gray';
   const fromColor = getHexColor(streamColor);
   const toColorHex = getHexColor(streamColor === 'blue' ? 'cyan' : streamColor === 'red' ? 'orange' : streamColor === 'green' ? 'emerald' : 'pink');
   const gradient = `bg-gradient-to-br from-${streamColor}-500 to-${streamColor === 'blue' ? 'cyan' : streamColor === 'red' ? 'orange' : streamColor === 'green' ? 'emerald' : 'pink'}-500`;
-
-  if (isLoading) {
-    return <Skeleton className="h-80 w-full rounded-2xl" />;
-  }
 
   return (
     <motion.div
@@ -110,7 +92,7 @@ function StreamMetrics({ stream }: StreamTopicsProps) {
                 <div className="text-gray-500">Tasks</div>
               </div>
               <div className={`p-2 rounded-lg bg-${streamColor}-50`}>
-                <div className="font-semibold text-gray-900">{topics?.length || 0}</div>
+                <div className="font-semibold text-gray-900">{stream.topics?.length || 0}</div>
                 <div className="text-gray-500">Topics</div>
               </div>
             </div>
@@ -159,7 +141,7 @@ export function FloatingStreamCards({ streams, isLoading }: FloatingStreamCardsP
         
         {!isLoading && (!streams || streams.length === 0) && (
             <div className="md:col-span-2 lg:col-span-4 text-center text-gray-500 py-10">
-                <p>No learning streams found. Your database might be empty.</p>
+                <p>No learning streams found.</p>
             </div>
         )}
       </div>

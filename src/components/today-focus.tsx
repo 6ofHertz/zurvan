@@ -35,7 +35,7 @@ export function TodayFocus({ tasks, isLoading }: TodayFocusProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
               whileHover={{ scale: 1.02 }}
-              className={`border-2 rounded-2xl p-6 transition-all ${
+              className={`border-2 rounded-2xl p-6 transition-all flex flex-col ${
                 color === 'red' ? 'border-red-200 bg-red-50'
                 : color === 'blue' ? 'border-blue-200 bg-blue-50'
                 : 'border-gray-200 bg-gray-50'
@@ -87,7 +87,7 @@ export function TodayFocus({ tasks, isLoading }: TodayFocusProps) {
               <motion.button 
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className={`w-full py-3 px-4 rounded-xl font-semibold text-white transition-all ${
+                className={`w-full mt-auto py-3 px-4 rounded-xl font-semibold text-white transition-all ${
                   task.status === 'In Progress'
                     ? 'bg-green-600 hover:bg-green-700'
                     : `bg-${color === 'gray' ? 'blue' : color}-600 hover:bg-${color === 'gray' ? 'blue' : color}-700`
@@ -99,7 +99,7 @@ export function TodayFocus({ tasks, isLoading }: TodayFocusProps) {
           )
         })}
          {!isLoading && (!tasks || tasks.length === 0) && (
-            <p className="lg:col-span-3 text-center text-gray-500">No priority tasks for today. Great job!</p>
+            <p className="lg:col-span-3 text-center text-gray-500 py-12">No priority tasks for today. Great job!</p>
          )}
       </div>
     </div>

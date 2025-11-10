@@ -7,31 +7,11 @@ import { TodayFocus } from '@/components/today-focus';
 import { AnimatedMetrics } from '@/components/animated-metrics';
 import { ChangeTimeline } from '@/components/change-timeline';
 import type { Stream, Task, DailyMetrics } from '@/lib/types';
-
-// TEMPORARY: Hardcoded data to bypass Firebase
-const streamsData: Stream[] = [
-  { id: 'ibm-bootcamp', name: 'IBM Bootcamp', description: 'Cybersecurity & SIEM', color: 'blue', topics: [] },
-  { id: 'red-hat-academy', name: 'Red Hat Academy', description: 'Linux & SysAdmin', color: 'red', topics: [] },
-  { id: 'skillsoft-percipio', name: 'Skillsoft Percipio', description: 'Cloud & Soft Skills', color: 'green', topics: [] },
-  { id: 'cs-degree', name: 'Computer Science', description: 'Bachelors Degree', color: 'purple', topics: [] }
-];
-
-const priorityTasksData: Task[] = [
-  { id: '1', name: 'Complete React Hooks Tutorial', type: 'Video', status: 'In Progress', priority: 'High', dueDate: new Date().toISOString(), estimatedTime: 45 },
-  { id: '2', name: 'Red Hat Lab 4.2 - User Management', type: 'Practice', status: 'To Do', priority: 'High', dueDate: new Date().toISOString(), estimatedTime: 30 },
-  { id: '3', name: 'Algorithms Assignment - Sorting', type: 'Practice', status: 'To Do', priority: 'Medium', dueDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(), estimatedTime: 60 }
-];
-
-const metricsData: DailyMetrics = {
-    totalFocusTime: 120,
-    tasksCompleted: 1,
-    streamsTouched: 3,
-    streak: 5
-};
-
+import { streams as streamsData, priorityTasks as priorityTasksData, dailyMetrics as metricsData } from '@/lib/data';
 
 export default function Dashboard() {
   // All Firebase-related hooks and logic have been temporarily removed.
+  // The page now uses hardcoded data from '@lib/data'.
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
